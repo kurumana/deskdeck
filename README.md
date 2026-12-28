@@ -1,6 +1,4 @@
-================================================================
   DESKDECK - TUTORIAL DE INSTALACAO (PC + APP ANDROID)
-================================================================
 
 Este guia explica como instalar as bibliotecas Python no PC,
 executar o agente local (deskdeck_agent.py) e conectar o app
