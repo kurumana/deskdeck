@@ -1,4 +1,4 @@
-  DESKDECK - TUTORIAL DE INSTALACAO (PC + APP ANDROID)
+DESKDECK - TUTORIAL DE INSTALACAO (PC + APP ANDROID)
 
 Este guia explica como instalar as bibliotecas Python no PC,
 executar o agente local (deskdeck_agent.py) e conectar o app
@@ -25,7 +25,7 @@ No Android:
 Abra o PowerShell ou Prompt de Comando (CMD) e execute:
 
   python -m pip install --upgrade pip
-  pip install psutil websockets pyautogui pycaw comtypes screen-brightness-control
+  pip install psutil websockets pyautogui pycaw comtypes screen-brightness-control obsws-python
 
 O que cada biblioteca faz:
 - psutil                    : CPU, RAM, disco, rede e processos
@@ -33,6 +33,7 @@ O que cada biblioteca faz:
 - pyautogui                 : atalhos de teclado (fallback)
 - pycaw + comtypes          : mixer de audio, mudo do mic e volume por app
 - screen-brightness-control : controle de brilho da tela (opcional)
+- obsws-python              : comandos e status do OBS Studio via WebSocket
 
 Dica: se preferir nao controlar o brilho, pode omitir
 "screen-brightness-control".
@@ -63,7 +64,15 @@ porta 8787 TCP no Firewall do Windows:
 ----------------------------------------------------------------
 4. INSTALAR O APP ANDROID
 ----------------------------------------------------------------
-1. Baixe o App na Playstore neste Link 
+1. Abra a pasta E:\Deskdeck no Android Studio.
+2. Aguarde a sincronizacao do Gradle terminar.
+3. No celular Android, ative "Opcoes do desenvolvedor" e
+   "Depuracao USB" (caso instale via cabo).
+4. Conecte o celular e clique em Run (play verde) no Android Studio.
+
+Observacao: se voce ja tinha uma versao anterior do app instalada,
+basta reinstalar por cima — o banco local atualiza o botao
+"Print Tela" automaticamente para captura direta (Win+PrintScreen).
 
 
 ----------------------------------------------------------------
@@ -83,10 +92,34 @@ Opcao B - Wi-Fi (sem cabo):
 
 
 ----------------------------------------------------------------
-6. ATIVAR FPS EM JOGOS (OPCIONAL)
+6. ATIVAR CONTROLES DO OBS (OPCIONAL)
+----------------------------------------------------------------
+1. No OBS, abra Ferramentas -> Configuracoes do servidor WebSocket,
+   habilite o servidor e mantenha a porta 4455 (ou configure outra).
+   Defina uma senha no OBS.
+2. No mesmo PowerShell em que vai iniciar o agente, configure:
+
+  $env:OBS_HOST = "127.0.0.1"
+  $env:OBS_PORT = "4455"
+  $env:OBS_PASSWORD = "a-mesma-senha-configurada-no-OBS"
+  $env:OBS_MIC_INPUT = "Mic/Aux"
+  python deskdeck_agent.py
+
+OBS_HOST pode apontar para outra maquina se o OBS estiver remoto.
+OBS_MIC_INPUT deve ser o nome exato do input de audio no OBS.
+Os botoes de cena e fonte tambem usam nomes exatos (os exemplos
+iniciais sao Main, Camera, Screen, BRB e Webcam); edite-os no Deck
+se os nomes no seu OBS forem diferentes.
+
+O status do OBS aparece no Painel quando o agente consegue conectar.
+Se nao conectar, confira a senha, host e porta no terminal do agente.
+
+
+----------------------------------------------------------------
+7. ATIVAR FPS EM JOGOS (OPCIONAL)
 ----------------------------------------------------------------
 1. Instale o MSI Afterburner marcando a opcao
-   "RivaTuner Statistics Server (RTSS)" no instalador neste link https://www.msi.com/page/afterburner
+   "RivaTuner Statistics Server (RTSS)" no instalador.
 2. Abra o MSI Afterburner e o RTSS antes de abrir o jogo.
    (Voce pode deixar o "On-Screen Display" desligado no RTSS se
    nao quiser numeros aparecendo na tela do jogo.)
@@ -95,7 +128,7 @@ Opcao B - Wi-Fi (sem cabo):
 
 
 ----------------------------------------------------------------
-7. SOLUCAO DE PROBLEMAS RAPIDOS
+8. SOLUCAO DE PROBLEMAS RAPIDOS
 ----------------------------------------------------------------
 - "python" nao reconhecido:
   Reinstale o Python marcando "Add Python to PATH" ou use "py".
@@ -113,6 +146,11 @@ Opcao B - Wi-Fi (sem cabo):
 
 - FPS mostra "Sem RTSS" ou "--":
   Normal na area de trabalho ou sem o RTSS aberto. Abra o RTSS e um jogo.
+
+- OBS aparece desconectado ou os botoes nao funcionam:
+  Atualize o agente (copie a versao nova pelo app ou use este arquivo),
+  instale obsws-python, habilite o servidor WebSocket do OBS e confira
+  OBS_HOST, OBS_PORT e OBS_PASSWORD no mesmo terminal do agente.
 
 - Uso da GPU em 0%:
   O agente usa o comando "nvidia-smi" (placas NVIDIA). Teste no terminal:
